@@ -170,22 +170,24 @@ function NavbarContent() {
   return (
     <>
       <nav className="fixed top-0 left-0 right-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 transition-colors">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
-          {/* LOGO & MENU */}
-          <div className="flex items-center gap-3 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-2 sm:gap-4">
+          {/* LOGO & EDIT MENU */}
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <div className="relative" ref={menuRef}>
               <button
                 onClick={() => setIsOpen(!isOpen)}
                 className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center cursor-pointer"
+                title="Editor Menu"
               >
+                {/* Updated Logo: Clean "V" design */}
                 <svg
-                  width="32"
-                  height="32"
+                  width="28"
+                  height="28"
                   viewBox="0 0 100 100"
                   fill="none"
                   className="text-black dark:text-white fill-current transition"
                 >
-                  <path d="M 10 20 L 50 90 L 90 20 L 72 20 L 50 62 L 38 40 L 52 40 L 40 20 Z" />
+                  <path d="M 15 20 L 50 80 L 85 20 L 70 20 L 50 55 L 30 20 Z" />
                 </svg>
               </button>
 
@@ -285,11 +287,11 @@ function NavbarContent() {
             </div>
           </div>
 
-          {/* NAV LINKS */}
-          <div className="flex gap-4 sm:gap-6 items-center font-medium text-slate-600 dark:text-slate-300 text-sm tracking-wide">
+          {/* NAV LINKS & ACTIONS (Responsive formatting for mobile & desktop) */}
+          <div className="flex items-center gap-2 sm:gap-6 font-medium text-slate-600 dark:text-slate-300 text-xs sm:text-sm tracking-wide">
             <Link
               href={`/${queryParam}`}
-              className="hover:text-black dark:hover:text-white transition"
+              className="hover:text-black dark:hover:text-white transition whitespace-nowrap"
             >
               About Me
             </Link>
@@ -298,7 +300,7 @@ function NavbarContent() {
             <div className="relative flex items-center" ref={projectsRef}>
               <Link
                 href={`/projects${queryParam}`}
-                className="hover:text-black dark:hover:text-white transition py-2"
+                className="hover:text-black dark:hover:text-white transition py-2 whitespace-nowrap"
               >
                 Project
               </Link>
@@ -349,42 +351,44 @@ function NavbarContent() {
               )}
             </div>
 
-            {/* CERTIFICATE LINK WITHOUT ICON */}
             <Link
               href={`/certificates${queryParam}`}
-              className="hover:text-black dark:hover:text-white transition"
+              className="hover:text-black dark:hover:text-white transition whitespace-nowrap hidden sm:inline"
             >
               Certificates
             </Link>
 
             <Link
               href={`/resume${queryParam}`}
-              className="hover:text-black dark:hover:text-white transition"
+              className="hover:text-black dark:hover:text-white transition whitespace-nowrap"
             >
               Resume
             </Link>
 
             <button
               onClick={toggleDarkMode}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-700 dark:text-slate-200 cursor-pointer shrink-0"
+              title="Toggle Theme"
             >
               {isDarkMode ? (
-                <Sun size={18} className="text-amber-400" />
+                <Sun size={16} className="text-amber-400" />
               ) : (
-                <Moon size={18} className="text-indigo-600" />
+                <Moon size={16} className="text-indigo-600" />
               )}
             </button>
 
             {isLoaded && !isSignedIn && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <SignInButton mode="modal">
-                  <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer">
-                    <LogIn size={14} /> Log In
+                  <button className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+                    <LogIn size={13} />{" "}
+                    <span className="hidden sm:inline">Log In</span>
                   </button>
                 </SignInButton>
                 <SignUpButton mode="modal">
-                  <button className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shadow-sm cursor-pointer">
-                    <UserPlus size={14} /> Sign Up
+                  <button className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shadow-sm cursor-pointer whitespace-nowrap">
+                    <UserPlus size={13} />{" "}
+                    <span className="hidden sm:inline">Sign Up</span>
                   </button>
                 </SignUpButton>
               </div>

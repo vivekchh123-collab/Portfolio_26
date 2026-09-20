@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { X, Plus, Trash2, Upload, Save, RefreshCw } from "lucide-react";
+import { X, Plus, Trash2, Upload, Save } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { supabase } from "@/lib/supabaseClient";
 import CertificateIcon from "@/components/icons/CertificateIcon";
@@ -88,7 +88,7 @@ export default function CertificateEditorModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, user?.id]); // Removed externalCerts from dependencies to avoid infinite re-render resets
+  }, [isOpen, user?.id]);
 
   // Escape key & background scroll lock
   useEffect(() => {

@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Great_Vibes } from "next/font/google";
-import { useProfile } from "./layout";
+import { useProfile } from "@/components/ProfileProvider";
 import { supabase } from "@/lib/supabaseClient";
 import HomeSkeleton from "@/components/Loading/HomeSkeleton";
 
@@ -48,6 +48,16 @@ function HomeContent() {
   const [followingCount, setFollowingCount] = useState(0);
   const [likeCount, setLikeCount] = useState(0);
   const [hasLiked, setHasLiked] = useState(false);
+
+  // Floating Notification Toast State
+  const [floatingNotification, setFloatingNotification] = useState<
+    string | null
+  >(null);
+
+  // Visitor Name Prompt Modals
+  const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
+  const [isLikeModalOpen, setIsLikeModalOpen] = useState(false);
+  const [visitorNameInput, setVisitorNameInput] = useState("");
 
   // CGPA State & Animation
   const [totalCgpa, setTotalCgpa] = useState("8.85");
@@ -124,7 +134,6 @@ function HomeContent() {
   useEffect(() => {
     fetchPageProfile();
 
-    // Auto-refresh data and reset cycle whenever changes are saved
     const handleProfileUpdate = () => {
       fetchPageProfile();
     };
@@ -134,7 +143,22 @@ function HomeContent() {
       window.removeEventListener("profile-updated", handleProfileUpdate);
   }, [fetchPageProfile]);
 
-  const handleFollowToggle = async () => {
+  const triggerFloatingToast = (message: string) => {
+    setFloatingNotification(message);
+    setTimeout(() => {
+      setFloatingNotification(null);
+    }, 4000);
+  };
+
+  const handleInitiateFollow = () => {
+    if (isFollowing) {
+      executeFollow("");
+    } else {
+      setIsFollowModalOpen(true);
+    }
+  };
+
+  const executeFollow = async (visitorName: string) => {
     if (!targetUserId) return;
 
     const nextIsFollowing = !isFollowing;
@@ -144,6 +168,13 @@ function HomeContent() {
 
     setIsFollowing(nextIsFollowing);
     setFollowerCount(nextFollowerCount);
+    setIsFollowModalOpen(false);
+    setVisitorNameInput("");
+
+    if (nextIsFollowing) {
+      const displayName = visitorName.trim() || "Someone";
+      triggerFloatingToast(`${displayName} followed your profile!`);
+    }
 
     try {
       await supabase
@@ -158,7 +189,15 @@ function HomeContent() {
     }
   };
 
-  const handleProfileLikeToggle = async () => {
+  const handleInitiateLike = () => {
+    if (hasLiked) {
+      executeLike("");
+    } else {
+      setIsLikeModalOpen(true);
+    }
+  };
+
+  const executeLike = async (visitorName: string) => {
     if (!targetUserId) return;
 
     const nextHasLiked = !hasLiked;
@@ -168,6 +207,13 @@ function HomeContent() {
 
     setHasLiked(nextHasLiked);
     setLikeCount(nextLikeCount);
+    setIsLikeModalOpen(false);
+    setVisitorNameInput("");
+
+    if (nextHasLiked) {
+      const displayName = visitorName.trim() || "Someone";
+      triggerFloatingToast(`${displayName} liked your profile!`);
+    }
 
     try {
       await supabase
@@ -218,6 +264,85 @@ function HomeContent() {
   return (
     <>
       {isLoading && <HomeSkeleton />}
+
+      {/* FLOATING NOTIFICATION TOAST */}
+      {floatingNotification && (
+        <div className="fixed top-20 right-6 z-[9999] flex items-center gap-3 px-5 py-3 rounded-2xl bg-indigo-600 text-white shadow-2xl border border-indigo-400 animate-in slide-in-from-top-5 fade-in duration-300 pointer-events-none">
+          <Heart size={18} className="fill-white animate-bounce" />
+          <span className="text-xs sm:text-sm font-bold">
+            {floatingNotification}
+          </span>
+        </div>
+      )}
+
+      {/* FOLLOW VISITOR NAME PROMPT MODAL */}
+      {isFollowModalOpen && (
+        <div className="fixed inset-0 z-[300] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 p-6 rounded-3xl w-full max-w-sm space-y-4 shadow-2xl text-white">
+            <h3 className="text-lg font-bold">Leave Your Name (Optional)</h3>
+            <p className="text-xs text-slate-400">
+              Enter your name so the profile owner knows who followed them!
+            </p>
+            <input
+              type="text"
+              placeholder="e.g. John Doe"
+              value={visitorNameInput}
+              onChange={(e) => setVisitorNameInput(e.target.value)}
+              className="w-full p-3 border rounded-xl text-sm bg-slate-800 border-slate-700 text-white focus:outline-indigo-500"
+              autoFocus
+            />
+            <div className="flex gap-2 pt-2">
+              <button
+                onClick={() => executeFollow(visitorNameInput)}
+                className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition cursor-pointer"
+              >
+                Submit &amp; Follow
+              </button>
+              <button
+                onClick={() => executeFollow("Someone")}
+                className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition cursor-pointer"
+              >
+                Skip
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* LIKE VISITOR NAME PROMPT MODAL */}
+      {isLikeModalOpen && (
+        <div className="fixed inset-0 z-[300] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 p-6 rounded-3xl w-full max-w-sm space-y-4 shadow-2xl text-white">
+            <h3 className="text-lg font-bold">Leave Your Name (Optional)</h3>
+            <p className="text-xs text-slate-400">
+              Enter your name so the profile owner knows who liked their
+              profile!
+            </p>
+            <input
+              type="text"
+              placeholder="e.g. John Doe"
+              value={visitorNameInput}
+              onChange={(e) => setVisitorNameInput(e.target.value)}
+              className="w-full p-3 border rounded-xl text-sm bg-slate-800 border-slate-700 text-white focus:outline-indigo-500"
+              autoFocus
+            />
+            <div className="flex gap-2 pt-2">
+              <button
+                onClick={() => executeLike(visitorNameInput)}
+                className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition cursor-pointer"
+              >
+                Submit &amp; Like
+              </button>
+              <button
+                onClick={() => executeLike("Someone")}
+                className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition cursor-pointer"
+              >
+                Skip
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <main className="min-h-[calc(100vh-5rem)] pt-24 pb-12 flex items-center justify-center text-slate-900 dark:text-slate-100 transition-colors px-4">
         <div className="w-full max-w-6xl mx-auto bg-sky-100/60 dark:bg-slate-900/60 border border-sky-200/60 dark:border-slate-800 rounded-3xl overflow-hidden shadow-2xl transition-colors">
@@ -378,7 +503,7 @@ function HomeContent() {
 
                 <div className="flex gap-2">
                   <button
-                    onClick={handleFollowToggle}
+                    onClick={handleInitiateFollow}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition shadow-md cursor-pointer ${
                       isFollowing
                         ? "bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200"
@@ -394,7 +519,7 @@ function HomeContent() {
                   </button>
 
                   <button
-                    onClick={handleProfileLikeToggle}
+                    onClick={handleInitiateLike}
                     className={`p-2 rounded-xl transition shadow-md border cursor-pointer ${
                       hasLiked
                         ? "bg-rose-500 text-white border-rose-500"

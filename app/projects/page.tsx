@@ -55,6 +55,17 @@ function ProjectsContent() {
     Record<string, number>
   >({});
 
+  // Floating Notification Toast State
+  const [floatingNotification, setFloatingNotification] = useState<
+    string | null
+  >(null);
+
+  // Like Modal for Visitor Name Prompt
+  const [pendingLikeProjectId, setPendingLikeProjectId] = useState<
+    string | null
+  >(null);
+  const [visitorNameInput, setVisitorNameInput] = useState("");
+
   const [lightboxState, setLightboxState] = useState<{
     isOpen: boolean;
     projectId: string | null;
@@ -88,7 +99,6 @@ function ProjectsContent() {
 
   const [projects, setProjects] = useState<ProjectItem[]>(defaultProjects);
 
-  // Strictly preserve Newest-First ordering as saved in the editor
   const sortedProjects = useMemo(() => {
     return [...projects];
   }, [projects]);
@@ -158,7 +168,23 @@ function ProjectsContent() {
     }
   };
 
-  const handleLikeToggle = (projectId: string) => {
+  const triggerFloatingToast = (message: string) => {
+    setFloatingNotification(message);
+    setTimeout(() => {
+      setFloatingNotification(null);
+    }, 4000);
+  };
+
+  const handleInitiateLike = (projectId: string) => {
+    const isCurrentlyLiked = !!sessionLikedMap[projectId];
+    if (isCurrentlyLiked) {
+      executeLike(projectId, "");
+    } else {
+      setPendingLikeProjectId(projectId);
+    }
+  };
+
+  const executeLike = (projectId: string, visitorName: string) => {
     const isCurrentlyLiked = !!sessionLikedMap[projectId];
     const currentLikes = likesMap[projectId] || 0;
 
@@ -176,15 +202,24 @@ function ProjectsContent() {
     setSessionLikedMap(updatedSessionMap);
 
     syncEngagementsToSupabase(updatedLikesMap, commentsMap);
+
+    if (!isCurrentlyLiked) {
+      const displayName = visitorName.trim() || "Someone";
+      triggerFloatingToast(`${displayName} liked your project!`);
+    }
+
+    setPendingLikeProjectId(null);
+    setVisitorNameInput("");
   };
 
   const handleAddComment = (projectId: string, e: React.FormEvent) => {
     e.preventDefault();
     if (!commentInput.trim()) return;
 
+    const authorName = authorNameInput.trim() || "Visitor";
     const newComment: Comment = {
       id: Date.now().toString(),
-      author: authorNameInput.trim() || "Visitor",
+      author: authorName,
       text: commentInput.trim(),
       timestamp: "Just now",
     };
@@ -196,6 +231,8 @@ function ProjectsContent() {
     setCommentsMap(updatedCommentsMap);
     syncEngagementsToSupabase(likesMap, updatedCommentsMap);
     setCommentInput("");
+
+    triggerFloatingToast(`${authorName} commented on your project!`);
   };
 
   const handleDeleteComment = (projectId: string, commentId: string) => {
@@ -256,7 +293,54 @@ function ProjectsContent() {
 
   return (
     <>
-      <main className="min-h-[calc(100vh-5rem)] pt-24 pb-12 flex flex-col items-center justify-center text-slate-900 dark:text-slate-100 transition-colors">
+      <main className="min-h-[calc(100vh-5rem)] pt-24 pb-12 flex flex-col items-center justify-center text-slate-900 dark:text-slate-100 transition-colors relative">
+        {/* FLOATING NOTIFICATION TOAST */}
+        {floatingNotification && (
+          <div className="fixed top-20 right-6 z-[9999] flex items-center gap-3 px-5 py-3 rounded-2xl bg-indigo-600 text-white shadow-2xl border border-indigo-400 animate-in slide-in-from-top-5 fade-in duration-300 pointer-events-none">
+            <Heart size={18} className="fill-white animate-bounce" />
+            <span className="text-xs sm:text-sm font-bold">
+              {floatingNotification}
+            </span>
+          </div>
+        )}
+
+        {/* VISITOR NAME PROMPT MODAL ON LIKE */}
+        {pendingLikeProjectId && (
+          <div className="fixed inset-0 z-[300] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-slate-900 border border-slate-800 p-6 rounded-3xl w-full max-w-sm space-y-4 shadow-2xl text-white">
+              <h3 className="text-lg font-bold">Leave Your Name (Optional)</h3>
+              <p className="text-xs text-slate-400">
+                Enter your name so the profile owner knows who liked their
+                project!
+              </p>
+              <input
+                type="text"
+                placeholder="e.g. John Doe"
+                value={visitorNameInput}
+                onChange={(e) => setVisitorNameInput(e.target.value)}
+                className="w-full p-3 border rounded-xl text-sm bg-slate-800 border-slate-700 text-white focus:outline-indigo-500"
+                autoFocus
+              />
+              <div className="flex gap-2 pt-2">
+                <button
+                  onClick={() =>
+                    executeLike(pendingLikeProjectId, visitorNameInput)
+                  }
+                  className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition cursor-pointer"
+                >
+                  Submit &amp; Like
+                </button>
+                <button
+                  onClick={() => executeLike(pendingLikeProjectId, "Someone")}
+                  className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition cursor-pointer"
+                >
+                  Skip
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="w-full max-w-6xl mx-auto space-y-10 flex flex-col items-center px-4 sm:px-0">
           <div className="w-full flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
             <div>
@@ -400,7 +484,7 @@ function ProjectsContent() {
                     <div className="pt-4 border-t border-slate-300/40 dark:border-slate-800 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-4">
                         <button
-                          onClick={() => handleLikeToggle(project.id)}
+                          onClick={() => handleInitiateLike(project.id)}
                           className={`flex items-center gap-2 px-4 py-2 rounded-xl transition shadow-xs cursor-pointer border text-xs font-bold ${
                             isLiked
                               ? "bg-rose-500 text-white border-rose-500"

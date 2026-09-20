@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { X, Upload, AtSign, GraduationCap } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
-import { useProfile } from "@/app/layout";
+import { useProfile } from "@/components/ProfileProvider";
 import { supabase } from "@/lib/supabaseClient";
 
 interface HomeEditorModalProps {
@@ -194,7 +194,6 @@ export default function HomeEditorModal({
         console.error("Supabase Save Error:", error.message);
         alert("Failed to save changes to database.");
       } else {
-        // Dispatches event to trigger immediate re-fetch on the home page
         window.dispatchEvent(new Event("profile-updated"));
         onClose();
       }

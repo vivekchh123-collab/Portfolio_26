@@ -50,6 +50,17 @@ function CertificatesContent() {
   >({});
   const [commentsMap, setCommentsMap] = useState<Record<string, Comment[]>>({});
 
+  // Floating Notification Toast State
+  const [floatingNotification, setFloatingNotification] = useState<
+    string | null
+  >(null);
+
+  // Like Modal for Visitor Name Prompt
+  const [pendingLikeCertId, setPendingLikeCertId] = useState<string | null>(
+    null,
+  );
+  const [visitorNameInput, setVisitorNameInput] = useState("");
+
   const [lightboxState, setLightboxState] = useState<{
     isOpen: boolean;
     certId: string | null;
@@ -85,7 +96,6 @@ function CertificatesContent() {
   const [certificates, setCertificates] =
     useState<CertificateItem[]>(defaultCertificates);
 
-  // Strictly preserve Newest-First ordering as saved in the editor
   const sortedCertificates = useMemo(() => {
     return [...certificates];
   }, [certificates]);
@@ -147,7 +157,25 @@ function CertificatesContent() {
     }
   };
 
-  const handleLikeToggle = (certId: string) => {
+  const triggerFloatingToast = (message: string) => {
+    setFloatingNotification(message);
+    setTimeout(() => {
+      setFloatingNotification(null);
+    }, 4000);
+  };
+
+  const handleInitiateLike = (certId: string) => {
+    const isCurrentlyLiked = !!sessionLikedMap[certId];
+    if (isCurrentlyLiked) {
+      // Unlike directly without prompting
+      executeLike(certId, "");
+    } else {
+      // Prompt for visitor name before liking
+      setPendingLikeCertId(certId);
+    }
+  };
+
+  const executeLike = (certId: string, visitorName: string) => {
     const isCurrentlyLiked = !!sessionLikedMap[certId];
     const currentLikes = likesMap[certId] || 0;
 
@@ -163,17 +191,25 @@ function CertificatesContent() {
 
     setLikesMap(updatedLikesMap);
     setSessionLikedMap(updatedSessionMap);
-
     syncEngagementsToSupabase(updatedLikesMap, commentsMap);
+
+    if (!isCurrentlyLiked) {
+      const displayName = visitorName.trim() || "Someone";
+      triggerFloatingToast(`${displayName} liked your certificate!`);
+    }
+
+    setPendingLikeCertId(null);
+    setVisitorNameInput("");
   };
 
   const handleAddComment = (certId: string, e: React.FormEvent) => {
     e.preventDefault();
     if (!commentInput.trim()) return;
 
+    const authorName = authorNameInput.trim() || "Visitor";
     const newComment: Comment = {
       id: Date.now().toString(),
-      author: authorNameInput.trim() || "Visitor",
+      author: authorName,
       text: commentInput.trim(),
       timestamp: "Just now",
     };
@@ -185,6 +221,8 @@ function CertificatesContent() {
     setCommentsMap(updatedCommentsMap);
     syncEngagementsToSupabase(likesMap, updatedCommentsMap);
     setCommentInput("");
+
+    triggerFloatingToast(`${authorName} commented on your certificate!`);
   };
 
   const handleDeleteComment = (certId: string, commentId: string) => {
@@ -228,7 +266,52 @@ function CertificatesContent() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-5rem)] pt-24 pb-12 flex flex-col items-center justify-center text-slate-900 dark:text-slate-100 transition-colors">
+    <main className="min-h-[calc(100vh-5rem)] pt-24 pb-12 flex flex-col items-center justify-center text-slate-900 dark:text-slate-100 transition-colors relative">
+      {/* FLOATING NOTIFICATION TOAST (Floats on Desktop & Mobile) */}
+      {floatingNotification && (
+        <div className="fixed top-20 right-6 z-[9999] flex items-center gap-3 px-5 py-3 rounded-2xl bg-indigo-600 text-white shadow-2xl border border-indigo-400 animate-in slide-in-from-top-5 fade-in duration-300 pointer-events-none">
+          <Heart size={18} className="fill-white animate-bounce" />
+          <span className="text-xs sm:text-sm font-bold">
+            {floatingNotification}
+          </span>
+        </div>
+      )}
+
+      {/* VISITOR NAME PROMPT MODAL ON LIKE */}
+      {pendingLikeCertId && (
+        <div className="fixed inset-0 z-[300] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 p-6 rounded-3xl w-full max-w-sm space-y-4 shadow-2xl text-white">
+            <h3 className="text-lg font-bold">Leave Your Name (Optional)</h3>
+            <p className="text-xs text-slate-400">
+              Enter your name so the profile owner knows who liked their
+              certificate!
+            </p>
+            <input
+              type="text"
+              placeholder="e.g. John Doe"
+              value={visitorNameInput}
+              onChange={(e) => setVisitorNameInput(e.target.value)}
+              className="w-full p-3 border rounded-xl text-sm bg-slate-800 border-slate-700 text-white focus:outline-indigo-500"
+              autoFocus
+            />
+            <div className="flex gap-2 pt-2">
+              <button
+                onClick={() => executeLike(pendingLikeCertId, visitorNameInput)}
+                className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition cursor-pointer"
+              >
+                Submit &amp; Like
+              </button>
+              <button
+                onClick={() => executeLike(pendingLikeCertId, "Someone")}
+                className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition cursor-pointer"
+              >
+                Skip
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="w-full max-w-6xl mx-auto space-y-10 flex flex-col items-center px-4 sm:px-0">
         {/* Top Header */}
         <div className="w-full flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
@@ -298,9 +381,7 @@ function CertificatesContent() {
 
                 {/* DYNAMIC MEDIA & CONTENT GRID */}
                 {isSingleImage ? (
-                  /* Case 1 Image: Left Image + Right Details Content */
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                    {/* Left Primary Image */}
                     <div className="md:col-span-6 lg:col-span-5">
                       <div
                         onClick={() =>
@@ -327,7 +408,6 @@ function CertificatesContent() {
                       </div>
                     </div>
 
-                    {/* Right Empty Space Filled by Credential Details */}
                     <div className="md:col-span-6 lg:col-span-7 flex flex-col justify-center space-y-2 p-2">
                       <h3 className="text-[11px] font-bold uppercase tracking-widest text-indigo-400">
                         CREDENTIAL DETAILS
@@ -338,10 +418,8 @@ function CertificatesContent() {
                     </div>
                   </div>
                 ) : (
-                  /* Case Multi-Images: Left Primary Image + Right Extra Images Grid */
                   <div className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                      {/* Left Main Featured Image */}
                       <div
                         onClick={() =>
                           setLightboxState({
@@ -366,7 +444,6 @@ function CertificatesContent() {
                         </div>
                       </div>
 
-                      {/* Right Grid Column for Additional Uploaded Images */}
                       <div className="md:col-span-6 lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3">
                         {extraImages.map((img, idx) => (
                           <div
@@ -393,7 +470,6 @@ function CertificatesContent() {
                       </div>
                     </div>
 
-                    {/* Description Below for Multi-Image Items */}
                     <div className="space-y-1 pt-1">
                       <h3 className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
                         CREDENTIAL DETAILS
@@ -409,7 +485,7 @@ function CertificatesContent() {
                 <div className="pt-4 border-t border-slate-800 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <button
-                      onClick={() => handleLikeToggle(cert.id)}
+                      onClick={() => handleInitiateLike(cert.id)}
                       className={`flex items-center gap-2 px-4 py-2 rounded-xl transition shadow-xs cursor-pointer border text-xs font-bold ${
                         isLiked
                           ? "bg-rose-500 text-white border-rose-500"

@@ -110,7 +110,7 @@ export default function ResumeEditorModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, user?.id]); // Kept strictly to isOpen and user?.id to prevent unwanted state wipes
+  }, [isOpen, user?.id]);
 
   // Modal Escape key and scroll lock
   useEffect(() => {

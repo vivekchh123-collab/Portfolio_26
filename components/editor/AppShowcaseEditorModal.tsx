@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { X, Plus, Trash2, Upload, Layers, RefreshCw, Save } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { supabase } from "@/lib/supabaseClient";
@@ -116,7 +116,6 @@ export default function AppShowcaseEditorModal({
       techStack: ["Next.js", "TypeScript", "Tailwind CSS"],
       images: [],
     };
-    // Prepend to top
     setLocalProjects((prev) => [newProject, ...prev]);
   };
 
@@ -274,7 +273,6 @@ export default function AppShowcaseEditorModal({
         onClick={(e) => e.stopPropagation()}
         className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-3xl space-y-6 shadow-2xl relative text-slate-900 dark:text-slate-100 max-h-[85vh] overflow-y-auto"
       >
-        {/* Close Button */}
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-black dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
@@ -282,13 +280,11 @@ export default function AppShowcaseEditorModal({
           <X size={20} />
         </button>
 
-        {/* Modal Header */}
         <h2 className="text-xl font-bold border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center gap-2">
           <Layers size={22} className="text-indigo-600 dark:text-indigo-400" />
           Edit Applications &amp; Showcase Images
         </h2>
 
-        {/* PROJECTS LIST */}
         <div className="space-y-6">
           <div className="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200/60 dark:border-slate-800 pb-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -359,7 +355,6 @@ export default function AppShowcaseEditorModal({
                 </div>
               </div>
 
-              {/* Image Upload Field */}
               <div className="space-y-2">
                 <label className="text-[10px] font-bold text-slate-400 uppercase">
                   Project Screenshots ({project.images?.length || 0})
