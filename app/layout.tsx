@@ -1,17 +1,55 @@
+import type { Metadata, Viewport } from "next";
 import { Caveat } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import ProfileProvider from "@/components/ProfileProvider";
+import ScrollEffects from "@/components/ScrollEffects";
 import "@/app/globals.css";
 
-const caveat = Caveat({
-  subsets: ["latin"],
-  variable: "--font-signature",
-});
+const caveat = Caveat({ subsets: ["latin"], variable: "--font-signature" });
 
-export const viewport = {
+export const viewport: Viewport = {
   width: "device-width",
-  initialScale: 1.0,
-  maximumScale: 1.0,
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#020617" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+  ],
+};
+
+const siteTitle = "Vivek Chaurasiya | Full-Stack Developer Portfolio";
+const siteDescription =
+  "Portfolio of Vivek Chaurasiya - full-stack developer building fast, accessible web apps with Next.js, TypeScript and Supabase. View projects, certificates and resume.";
+
+export const metadata: Metadata = {
+  title: { default: siteTitle, template: "%s | Vivek Chaurasiya" },
+  description: siteDescription,
+  keywords: [
+    "Vivek Chaurasiya",
+    "portfolio",
+    "full-stack developer",
+    "Next.js developer",
+    "React",
+    "TypeScript",
+    "software engineer",
+  ],
+  openGraph: {
+    type: "website",
+    title: siteTitle,
+    description: siteDescription,
+    siteName: "Vivek Chaurasiya Portfolio",
+  },
+  twitter: { card: "summary", title: siteTitle, description: siteDescription },
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Vivek Chaurasiya",
+  jobTitle: "Full-Stack Software Engineer",
+  sameAs: [
+    "https://github.com/vivekchh123-collab",
+    "https://leetcode.com/u/vivek_chaurasiya_14/",
+  ],
 };
 
 export default function RootLayout({
@@ -28,8 +66,13 @@ export default function RootLayout({
       >
         <head>
           <link rel="icon" href="/icon.png" type="image/png" />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          />
         </head>
         <body className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen antialiased transition-colors flex flex-col justify-between">
+          <ScrollEffects />
           <ProfileProvider>{children}</ProfileProvider>
         </body>
       </html>

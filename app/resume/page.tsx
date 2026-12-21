@@ -12,6 +12,7 @@ import {
   Unlock,
   Send,
   Check,
+  ExternalLink,
 } from "lucide-react";
 import { Great_Vibes } from "next/font/google";
 import { useUser } from "@clerk/nextjs";
@@ -38,6 +39,12 @@ const formatExternalUrl = (url?: string): string => {
   return `https://${trimmed}`;
 };
 
+const toBullets = (text?: string): string[] =>
+  (text || "")
+    .split("\n")
+    .map((l) => l.replace(/^\s*[-•*]\s*/, "").trim())
+    .filter(Boolean);
+
 function ResumeContent() {
   const { user } = useUser();
   const searchParams = useSearchParams();
@@ -63,35 +70,60 @@ function ResumeContent() {
   const defaultResume: ResumeData = {
     password: "1234",
     name: user?.fullName || "Portfolio Owner",
-    role: "SOFTWARE ENGINEER & DEVELOPER",
+    role: "FULL-STACK SOFTWARE ENGINEER",
     aboutMe:
-      "Passionate developer with a strong focus on building scalable web applications, interactive user interfaces, and robust digital systems.",
+      "Full-stack engineer who ships production-ready web apps with Next.js, TypeScript and PostgreSQL. Strong in data structures & algorithms, clean API design, authentication, and performance-focused UI. Looking for a software engineering role where I can own features end to end and grow with a product team.",
     phone: "+91 9876543210",
     email: user?.primaryEmailAddress?.emailAddress || "contact@example.com",
     socials: [
       { id: "1", platform: "LinkedIn", url: "https://linkedin.com" },
-      { id: "2", platform: "GitHub", url: "https://github.com" },
+      {
+        id: "2",
+        platform: "GitHub",
+        url: "https://github.com/vivekchh123-collab",
+      },
+      {
+        id: "3",
+        platform: "LeetCode",
+        url: "https://leetcode.com/u/vivek_chaurasiya_14/",
+      },
     ],
-    address: "New Delhi, India",
+    address: "New Delhi, India (Open to remote / relocation)",
     photoUrl:
       user?.imageUrl ||
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1000&auto=format&fit=crop",
     skills: [
-      "React / Next.js",
-      "TypeScript",
-      "Node.js",
-      "Supabase",
-      "Tailwind CSS",
+      "Languages: TypeScript, JavaScript, Python, SQL",
+      "Frontend: React, Next.js (App Router), Tailwind CSS, Framer Motion",
+      "Backend: Node.js, REST APIs, Supabase / PostgreSQL",
+      "Auth & Security: Clerk, JWT, role-based access",
+      "Tools: Git & GitHub, Vercel, CI basics, Postman",
+      "CS Core: DSA, OOP, DBMS, Operating Systems, System Design basics",
+      "AI-assisted development: Claude / LLM prompting, code review",
     ],
-    languages: ["English", "Hindi"],
+    languages: ["English (Professional)", "Hindi (Native)"],
     workExperience: [
       {
         title: "Software Engineer",
         company: "Tech Solutions",
         period: "2023 - Present",
-        desc: "Designed and engineered full-stack web applications, APIs, and real-time database integrations.",
+        desc: "Built full-stack web applications with Next.js, REST APIs and real-time database integrations.\nDesigned secure authentication and role-based access flows used by multiple user types.\nImproved page load speed by optimising rendering, images and database queries (add your % here).\nCollaborated with designers and reviewers through Git pull requests and code reviews.",
       },
     ],
+    projects: [
+      {
+        name: "Portfolio_26 - Full-Stack Portfolio Platform",
+        tech: "Next.js, TypeScript, Clerk, Supabase, Tailwind CSS, Framer Motion",
+        link: "https://github.com/vivekchh123-collab/Portfolio_26",
+        desc: "Multi-user portfolio platform with in-browser editors for profile, projects, certificates and resume.\nPassword-protected resume with an email access-request flow (Nodemailer) and one-click PDF export.\nFully responsive: desktop navigation plus a mobile hamburger menu, dark / light theme.",
+      },
+    ],
+    certifications: ["Add your certificate here - Issuer - Year"],
+    achievements: [
+      "Active problem solver on LeetCode (profile linked above)",
+      "Academic performance: 8.85 CGPA (B.Tech)",
+    ],
+    openToWork: true,
     education: [
       {
         degree: "Bachelor of Technology",
@@ -267,6 +299,10 @@ function ResumeContent() {
             position: static !important;
             filter: none !important;
             backdrop-filter: none !important;
+          }
+          .resume-item {
+            break-inside: avoid;
+            page-break-inside: avoid;
           }
           a.clickable-pdf-link {
             display: inline-block !important;
@@ -454,14 +490,14 @@ function ResumeContent() {
           )}
 
           <div
-            className={`grid grid-cols-1 md:grid-cols-12 min-h-[1000px] ${
+            className={`grid grid-cols-1 md:grid-cols-12 md:min-h-[1000px] ${
               !isAuthenticated
                 ? "filter blur-md select-none pointer-events-none print:filter-none print:pointer-events-auto"
                 : ""
             }`}
           >
             {/* Left Column */}
-            <div className="md:col-span-5 bg-[#f3e5e3] p-8 flex flex-col gap-8 border-r border-slate-200/50">
+            <div className="md:col-span-5 bg-[#f3e5e3] p-6 sm:p-8 flex flex-col gap-8 border-r border-slate-200/50">
               {resumeData?.photoUrl && (
                 <div className="p-3 bg-white shadow-md rounded-xl inline-block mx-auto">
                   <div className="w-48 h-56 overflow-hidden border-2 border-[#d9b8b3]">
@@ -554,7 +590,7 @@ function ResumeContent() {
                   <h3 className="bg-white py-1 px-4 text-center font-bold tracking-widest text-sm text-slate-800 uppercase shadow-sm">
                     SKILLS
                   </h3>
-                  <ul className="list-disc list-inside text-xs text-slate-700 space-y-1.5 px-2">
+                  <ul className="list-disc pl-5 text-xs text-slate-700 space-y-1.5 pr-1">
                     {resumeData.skills.map((skill, index) => (
                       <li key={index}>{skill}</li>
                     ))}
@@ -577,7 +613,7 @@ function ResumeContent() {
             </div>
 
             {/* Right Column */}
-            <div className="md:col-span-7 p-10 bg-white flex flex-col gap-8 justify-between">
+            <div className="md:col-span-7 p-6 sm:p-10 bg-white flex flex-col gap-8">
               <div className="space-y-1 pt-4">
                 <h1
                   className={`text-6xl text-slate-900 ${signatureFont.className}`}
@@ -595,6 +631,15 @@ function ResumeContent() {
                     {resumeData.role}
                   </p>
                 )}
+                {resumeData?.openToWork && (
+                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 print:hidden" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                    </span>
+                    Open to work
+                  </span>
+                )}
               </div>
 
               {resumeData?.workExperience &&
@@ -605,7 +650,7 @@ function ResumeContent() {
                     </h3>
                     <div className="space-y-5 px-1">
                       {resumeData.workExperience.map((item, index) => (
-                        <div key={index} className="space-y-1">
+                        <div key={index} className="resume-item space-y-1">
                           <h4 className="text-xs font-bold text-slate-900 uppercase">
                             {item.title}
                           </h4>
@@ -615,12 +660,87 @@ function ResumeContent() {
                           <p className="text-[10px] text-slate-400">
                             {item.period}
                           </p>
-                          <p className="text-xs text-slate-600 leading-relaxed text-justify mt-1">
-                            {item.desc}
-                          </p>
+                          {toBullets(item.desc).length > 1 ? (
+                            <ul className="list-disc pl-4 mt-1.5 space-y-1 text-xs text-slate-600 leading-relaxed">
+                              {toBullets(item.desc).map((line, i) => (
+                                <li key={i}>{line}</li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                              {item.desc}
+                            </p>
+                          )}
                         </div>
                       ))}
                     </div>
+                  </div>
+                )}
+
+              {resumeData?.projects && resumeData.projects.length > 0 && (
+                <div className="space-y-4">
+                  <h3 className="bg-[#f3e5e3] py-1.5 px-4 font-bold tracking-widest text-sm text-slate-800 uppercase">
+                    PROJECTS
+                  </h3>
+                  <div className="space-y-5 px-1">
+                    {resumeData.projects.map((project, index) => (
+                      <div key={index} className="resume-item space-y-1">
+                        <div className="flex items-start justify-between gap-3">
+                          <h4 className="text-xs font-bold text-slate-900">
+                            {project.name}
+                          </h4>
+                          {project.link && project.link !== "https://" && (
+                            <a
+                              href={formatExternalUrl(project.link)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="clickable-pdf-link shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold text-[#a87068] hover:underline"
+                            >
+                              Link <ExternalLink size={10} />
+                            </a>
+                          )}
+                        </div>
+                        {project.tech && (
+                          <p className="text-[10px] font-semibold text-slate-500">
+                            {project.tech}
+                          </p>
+                        )}
+                        <ul className="list-disc pl-4 mt-1 space-y-1 text-xs text-slate-600 leading-relaxed">
+                          {toBullets(project.desc).map((line, i) => (
+                            <li key={i}>{line}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {resumeData?.certifications &&
+                resumeData.certifications.filter(Boolean).length > 0 && (
+                  <div className="space-y-3 resume-item">
+                    <h3 className="bg-[#f3e5e3] py-1.5 px-4 font-bold tracking-widest text-sm text-slate-800 uppercase">
+                      CERTIFICATIONS
+                    </h3>
+                    <ul className="list-disc pl-6 pr-1 space-y-1 text-xs text-slate-600">
+                      {resumeData.certifications.filter(Boolean).map((c, i) => (
+                        <li key={i}>{c}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+              {resumeData?.achievements &&
+                resumeData.achievements.filter(Boolean).length > 0 && (
+                  <div className="space-y-3 resume-item">
+                    <h3 className="bg-[#f3e5e3] py-1.5 px-4 font-bold tracking-widest text-sm text-slate-800 uppercase">
+                      ACHIEVEMENTS
+                    </h3>
+                    <ul className="list-disc pl-6 pr-1 space-y-1 text-xs text-slate-600">
+                      {resumeData.achievements.filter(Boolean).map((a, i) => (
+                        <li key={i}>{a}</li>
+                      ))}
+                    </ul>
                   </div>
                 )}
 
@@ -631,7 +751,7 @@ function ResumeContent() {
                   </h3>
                   <div className="space-y-4 px-1">
                     {resumeData.education.map((item, index) => (
-                      <div key={index} className="space-y-0.5">
+                      <div key={index} className="resume-item space-y-0.5">
                         <h4 className="text-xs font-bold text-slate-900 uppercase">
                           {item.degree}
                         </h4>

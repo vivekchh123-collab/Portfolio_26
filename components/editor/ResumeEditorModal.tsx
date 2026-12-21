@@ -11,6 +11,13 @@ export interface SocialLink {
   url: string;
 }
 
+export interface ResumeProject {
+  name: string;
+  tech: string;
+  link?: string;
+  desc: string;
+}
+
 export interface ResumeData {
   password?: string;
   name?: string;
@@ -30,6 +37,10 @@ export interface ResumeData {
     desc: string;
   }>;
   education?: Array<{ degree: string; school: string; period: string }>;
+  projects?: ResumeProject[];
+  certifications?: string[];
+  achievements?: string[];
+  openToWork?: boolean;
 }
 
 interface ResumeEditorModalProps {
@@ -283,6 +294,39 @@ export default function ResumeEditorModal({
     }));
   };
 
+  // --- Project Handlers ---
+  const handleProjectChange = (
+    index: number,
+    field: keyof ResumeProject,
+    value: string,
+  ) => {
+    const updated = [...(formData?.projects || [])];
+    updated[index] = { ...updated[index], [field]: value };
+    setFormData((prev) => ({ ...prev, projects: updated }));
+  };
+  const addProject = () => {
+    setFormData((prev) => ({
+      ...prev,
+      projects: [
+        {
+          name: "Project Name",
+          tech: "Next.js, TypeScript, PostgreSQL",
+          link: "https://",
+          desc: "Built X that does Y, resulting in Z (add a number if you can).",
+        },
+        ...(prev?.projects || []),
+      ],
+    }));
+  };
+  const removeProject = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      projects: (prev?.projects || []).filter((_, i) => i !== index),
+    }));
+  };
+  const linesToArray = (value: string) =>
+    value.split("\n").map((l) => l.replace(/^[-•*]\s*/, ""));
+
   // Save to Supabase
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -304,9 +348,13 @@ export default function ResumeEditorModal({
         ? formData.email
         : user.primaryEmailAddress?.emailAddress || formData.email;
 
+    const clean = (list?: string[]) =>
+      (list || []).map((l) => l.trim()).filter(Boolean);
     const dataToSave: ResumeData = {
       ...formData,
       email: userEmail,
+      certifications: clean(formData.certifications),
+      achievements: clean(formData.achievements),
     };
 
     try {
@@ -692,6 +740,121 @@ export default function ResumeEditorModal({
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* PROJECTS SECTION */}
+          <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                Projects
+              </h3>
+              <button
+                type="button"
+                onClick={addProject}
+                className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 font-medium hover:bg-indigo-100 transition cursor-pointer"
+              >
+                <Plus size={14} /> Add Project
+              </button>
+            </div>
+            {(formData?.projects || []).map((item, index) => (
+              <div
+                key={index}
+                className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 space-y-3 relative"
+              >
+                <button
+                  type="button"
+                  onClick={() => removeProject(index)}
+                  aria-label="Remove project"
+                  className="absolute top-3 right-3 text-slate-400 hover:text-rose-500 transition cursor-pointer"
+                >
+                  <Trash2 size={16} />
+                </button>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pr-6">
+                  {(["name", "tech", "link"] as const).map((field) => (
+                    <div key={field}>
+                      <label className="text-[10px] font-semibold text-slate-400 uppercase">
+                        {field === "name"
+                          ? "Project Name"
+                          : field === "tech"
+                            ? "Tech Stack"
+                            : "Link (GitHub / Live)"}
+                      </label>
+                      <input
+                        type="text"
+                        value={item[field] || ""}
+                        onChange={(e) =>
+                          handleProjectChange(index, field, e.target.value)
+                        }
+                        className="w-full mt-0.5 p-2 border rounded-lg text-xs bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-400 uppercase">
+                    What you built &amp; the result (one bullet per line)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={item.desc || ""}
+                    onChange={(e) =>
+                      handleProjectChange(index, "desc", e.target.value)
+                    }
+                    className="w-full mt-0.5 p-2 border rounded-lg text-xs bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* CERTIFICATIONS, ACHIEVEMENTS & AVAILABILITY */}
+          <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-4">
+            <div>
+              <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Certifications (one per line)
+              </label>
+              <textarea
+                rows={3}
+                value={(formData?.certifications || []).join("\n")}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    certifications: linesToArray(e.target.value),
+                  }))
+                }
+                className="w-full mt-1 p-2 border rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Achievements &amp; Coding Profiles (one per line)
+              </label>
+              <textarea
+                rows={3}
+                value={(formData?.achievements || []).join("\n")}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    achievements: linesToArray(e.target.value),
+                  }))
+                }
+                className="w-full mt-1 p-2 border rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
+              <input
+                type="checkbox"
+                checked={!!formData?.openToWork}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    openToWork: e.target.checked,
+                  }))
+                }
+                className="w-4 h-4 accent-emerald-600"
+              />
+              Show &ldquo;Open to work&rdquo; badge on my resume
+            </label>
           </div>
 
           {/* EDUCATION SECTION */}
