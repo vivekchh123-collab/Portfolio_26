@@ -269,7 +269,7 @@ function CertificatesContent() {
     <main className="min-h-[calc(100vh-5rem)] pt-24 pb-12 flex flex-col items-center justify-center text-slate-900 dark:text-slate-100 transition-colors relative">
       {/* FLOATING NOTIFICATION TOAST (Floats on Desktop & Mobile) */}
       {floatingNotification && (
-        <div className="fixed top-20 right-6 z-[9999] flex items-center gap-3 px-5 py-3 rounded-2xl bg-indigo-600 text-white shadow-2xl border border-indigo-400 animate-in slide-in-from-top-5 fade-in duration-300 pointer-events-none">
+        <div className="fixed top-20 left-4 right-4 sm:left-auto sm:right-6 z-[9999] flex items-center gap-3 px-4 sm:px-5 py-3 rounded-2xl bg-indigo-600 text-white shadow-2xl border border-indigo-400 animate-in slide-in-from-top-5 fade-in duration-300 pointer-events-none">
           <Heart size={18} className="fill-white animate-bounce" />
           <span className="text-xs sm:text-sm font-bold">
             {floatingNotification}
@@ -314,8 +314,8 @@ function CertificatesContent() {
 
       <div className="w-full max-w-6xl mx-auto space-y-10 flex flex-col items-center px-4 sm:px-0">
         {/* Top Header */}
-        <div className="w-full flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-          <div>
+        <div className="w-full flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
               Certificates &amp; Credentials
             </h1>
@@ -323,7 +323,7 @@ function CertificatesContent() {
               Verified certifications, courses, and accredited achievements
             </p>
           </div>
-          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <span className="shrink-0 whitespace-nowrap text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
             {sortedCertificates.length} Certificates
           </span>
         </div>
@@ -349,15 +349,15 @@ function CertificatesContent() {
             return (
               <div
                 key={cert.id}
-                className="w-full bg-[#0a0f1d] border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl transition-colors space-y-6 flex flex-col justify-between"
+                className="w-full bg-[#0a0f1d] border border-slate-800 rounded-3xl p-4 sm:p-8 shadow-2xl transition-colors space-y-6 flex flex-col justify-between min-w-0"
               >
                 {/* Header Row */}
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="space-y-1">
+                  <div className="space-y-1 min-w-0">
                     <div className="text-indigo-400 font-bold text-xs uppercase tracking-wider">
                       {cert.issuer} • {cert.issueDate}
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    <h2 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight break-words">
                       {cert.title}
                     </h2>
                   </div>
@@ -371,7 +371,7 @@ function CertificatesContent() {
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition shadow-md border border-slate-700"
+                      className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition shadow-md border border-slate-700"
                     >
                       <span>Verify Credential</span>
                       <ExternalLink size={14} />
@@ -482,11 +482,11 @@ function CertificatesContent() {
                 )}
 
                 {/* Actions Bar */}
-                <div className="pt-4 border-t border-slate-800 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
+                <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                     <button
                       onClick={() => handleInitiateLike(cert.id)}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-xl transition shadow-xs cursor-pointer border text-xs font-bold ${
+                      className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl transition shadow-xs cursor-pointer border text-xs font-bold ${
                         isLiked
                           ? "bg-rose-500 text-white border-rose-500"
                           : "bg-slate-800 border-slate-700 text-rose-500 hover:bg-slate-700"
@@ -505,7 +505,7 @@ function CertificatesContent() {
                           isCommentBoxOpen ? null : cert.id,
                         )
                       }
-                      className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-indigo-400 hover:bg-slate-700 text-xs font-bold transition cursor-pointer shadow-xs"
+                      className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-indigo-400 hover:bg-slate-700 text-xs font-bold transition cursor-pointer shadow-xs"
                     >
                       <MessageSquare size={16} />
                       <span>{certComments.length} Comments</span>
@@ -514,7 +514,7 @@ function CertificatesContent() {
 
                   <button
                     onClick={() => handleShare(cert)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-200 text-slate-900 text-xs font-bold transition cursor-pointer shadow-md"
+                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl bg-white hover:bg-slate-200 text-slate-900 text-xs font-bold transition cursor-pointer shadow-md"
                   >
                     {copiedShareId === cert.id ? (
                       <>
@@ -562,7 +562,7 @@ function CertificatesContent() {
                           placeholder="Leave an endorsement or review..."
                           value={commentInput}
                           onChange={(e) => setCommentInput(e.target.value)}
-                          className="flex-1 p-2.5 border rounded-xl text-xs bg-slate-900 border-slate-700 text-white focus:outline-indigo-500"
+                          className="flex-1 min-w-0 p-2.5 border rounded-xl text-xs bg-slate-900 border-slate-700 text-white focus:outline-indigo-500"
                         />
                         <button
                           type="submit"

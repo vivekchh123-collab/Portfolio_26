@@ -39,6 +39,7 @@ const formatExternalUrl = (url?: string): string => {
   return `https://${trimmed}`;
 };
 
+// Splits a multi-line description into clean bullet points (one per line)
 const toBullets = (text?: string): string[] =>
   (text || "")
     .split("\n")

@@ -5,8 +5,12 @@ import ProfileProvider from "@/components/ProfileProvider";
 import ScrollEffects from "@/components/ScrollEffects";
 import "@/app/globals.css";
 
-const caveat = Caveat({ subsets: ["latin"], variable: "--font-signature" });
+const caveat = Caveat({
+  subsets: ["latin"],
+  variable: "--font-signature",
+});
 
+// Pinch-zoom is intentionally NOT disabled (accessibility + Google mobile-friendly checks).
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -38,9 +42,14 @@ export const metadata: Metadata = {
     description: siteDescription,
     siteName: "Vivek Chaurasiya Portfolio",
   },
-  twitter: { card: "summary", title: siteTitle, description: siteDescription },
+  twitter: {
+    card: "summary",
+    title: siteTitle,
+    description: siteDescription,
+  },
 };
 
+// Structured data helps Google show a rich "Person" result for recruiters.
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",

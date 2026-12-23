@@ -62,6 +62,7 @@ function NavbarContent() {
   const queryParam = viewUserId ? `?viewUser=${viewUserId}` : "";
 
   const [isOpen, setIsOpen] = useState(false);
+  // Mobile hamburger panel (below the md breakpoint only)
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isProjectsDropdownOpen, setIsProjectsDropdownOpen] = useState(false);
 
@@ -149,32 +150,40 @@ function NavbarContent() {
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node))
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setIsOpen(false);
+      }
       if (
         projectsRef.current &&
         !projectsRef.current.contains(event.target as Node)
-      )
+      ) {
         setIsProjectsDropdownOpen(false);
-      if (navRef.current && !navRef.current.contains(event.target as Node))
+      }
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setIsMobileOpen(false);
+      }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Mobile menu: close on Escape, lock page scroll while open, and
+  // auto-close if the screen grows to desktop width (e.g. phone rotation).
   useEffect(() => {
     if (!isMobileOpen) return;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setIsMobileOpen(false);
     };
     const onResize = () => {
       if (window.innerWidth >= 768) setIsMobileOpen(false);
     };
+
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("resize", onResize);
+
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
@@ -196,6 +205,7 @@ function NavbarContent() {
 
   return (
     <>
+      {/* Mobile-only dim backdrop behind the hamburger panel */}
       <div
         aria-hidden="true"
         onClick={closeMobile}
@@ -203,6 +213,7 @@ function NavbarContent() {
           isMobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       />
+
       <nav
         ref={navRef}
         className="fixed top-0 left-0 right-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 transition-colors"
@@ -329,7 +340,7 @@ function NavbarContent() {
             </div>
           </div>
 
-          {/* NAV LINKS & ACTIONS (desktop only) */}
+          {/* DESKTOP / TABLET (md and up): original navigation, unchanged */}
           <div className="hidden md:flex items-center gap-2 sm:gap-6 font-medium text-slate-600 dark:text-slate-300 text-xs sm:text-sm tracking-wide">
             <Link
               href={`/${queryParam}`}
@@ -439,7 +450,7 @@ function NavbarContent() {
             {isLoaded && isSignedIn && <UserButton />}
           </div>
 
-          {/* MOBILE: hamburger button */}
+          {/* MOBILE (below md): everything lives behind a hamburger button */}
           <button
             type="button"
             onClick={() => {
@@ -454,16 +465,20 @@ function NavbarContent() {
           >
             <Menu
               size={22}
-              className={`absolute transition-all duration-200 ${isMobileOpen ? "opacity-0 rotate-90 scale-50" : "opacity-100"}`}
+              className={`absolute transition-all duration-200 ${
+                isMobileOpen ? "opacity-0 rotate-90 scale-50" : "opacity-100"
+              }`}
             />
             <X
               size={22}
-              className={`absolute transition-all duration-200 ${isMobileOpen ? "opacity-100" : "opacity-0 -rotate-90 scale-50"}`}
+              className={`absolute transition-all duration-200 ${
+                isMobileOpen ? "opacity-100" : "opacity-0 -rotate-90 scale-50"
+              }`}
             />
           </button>
         </div>
 
-        {/* MOBILE: slide-down panel */}
+        {/* MOBILE SLIDE-DOWN PANEL */}
         <div
           id="mobile-nav-panel"
           inert={!isMobileOpen}
@@ -561,6 +576,7 @@ function NavbarContent() {
                   )}
                   {isDarkMode ? "Light mode" : "Dark mode"}
                 </button>
+
                 <div className="flex items-center gap-2 ml-auto">
                   {isLoaded && !isSignedIn && (
                     <>

@@ -267,7 +267,7 @@ function HomeContent() {
 
       {/* FLOATING NOTIFICATION TOAST */}
       {floatingNotification && (
-        <div className="fixed top-20 right-6 z-[9999] flex items-center gap-3 px-5 py-3 rounded-2xl bg-indigo-600 text-white shadow-2xl border border-indigo-400 animate-in slide-in-from-top-5 fade-in duration-300 pointer-events-none">
+        <div className="fixed top-20 left-4 right-4 sm:left-auto sm:right-6 z-[9999] flex items-center gap-3 px-4 sm:px-5 py-3 rounded-2xl bg-indigo-600 text-white shadow-2xl border border-indigo-400 animate-in slide-in-from-top-5 fade-in duration-300 pointer-events-none">
           <Heart size={18} className="fill-white animate-bounce" />
           <span className="text-xs sm:text-sm font-bold">
             {floatingNotification}
@@ -344,11 +344,11 @@ function HomeContent() {
         </div>
       )}
 
-      <main className="min-h-[calc(100vh-5rem)] pt-24 pb-12 flex items-center justify-center text-slate-900 dark:text-slate-100 transition-colors px-4">
+      <main className="min-h-[calc(100vh-5rem)] pt-24 pb-12 flex items-center justify-center text-slate-900 dark:text-slate-100 transition-colors px-3 sm:px-4">
         <div className="w-full max-w-6xl mx-auto bg-sky-100/60 dark:bg-slate-900/60 border border-sky-200/60 dark:border-slate-800 rounded-3xl overflow-hidden shadow-2xl transition-colors">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[520px]">
             {/* LEFT COLUMN */}
-            <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between space-y-8">
+            <div className="lg:col-span-7 p-5 sm:p-8 md:p-12 flex flex-col justify-between space-y-8 min-w-0">
               <div className="space-y-6">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
@@ -379,12 +379,12 @@ function HomeContent() {
                     )}
                   </div>
 
-                  <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold capitalize text-slate-900 dark:text-white tracking-tight">
+                  <h1 className="text-4xl min-[400px]:text-5xl sm:text-6xl md:text-7xl font-extrabold capitalize text-slate-900 dark:text-white tracking-tight break-words">
                     {activeName}
                   </h1>
 
                   {/* DOMAIN / ROLE */}
-                  <h2 className="text-2xl sm:text-3xl font-light text-slate-600 dark:text-slate-300 pt-2">
+                  <h2 className="text-xl sm:text-3xl font-light text-slate-600 dark:text-slate-300 pt-2 break-words">
                     {profileContext?.role ||
                       "Developer & Designer crafting modern digital experiences."}
                   </h2>
@@ -393,10 +393,10 @@ function HomeContent() {
                   <div className="w-full h-[2.5px] bg-slate-400/40 dark:bg-slate-700 my-4 rounded-full" />
 
                   {/* CGPA METRICS ROW */}
-                  <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xs">
                     {/* Left: Overall Total CGPA */}
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-200/40 dark:border-sky-500/20">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="p-2 rounded-xl shrink-0 bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-200/40 dark:border-sky-500/20">
                         <GraduationCap size={20} />
                       </div>
                       <div>
@@ -414,8 +414,8 @@ function HomeContent() {
 
                     {/* Right: Semester Animated Carousel */}
                     {semesters.length > 0 && (
-                      <div className="flex flex-col items-end">
-                        <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 dark:text-slate-500 flex items-center gap-1 leading-tight">
+                      <div className="flex flex-wrap items-center justify-between sm:flex-col sm:flex-nowrap sm:items-end gap-x-3 gap-y-1 sm:gap-0 w-full sm:w-auto pt-3 sm:pt-0 border-t border-slate-200/70 dark:border-slate-700/70 sm:border-0">
+                        <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 dark:text-slate-500 flex items-center gap-1 leading-tight whitespace-nowrap">
                           <Sparkles
                             size={11}
                             className="text-amber-500 animate-pulse"
@@ -423,7 +423,7 @@ function HomeContent() {
                           Academic Track
                         </span>
 
-                        <div className="h-7 overflow-hidden flex items-center mt-0.5">
+                        <div className="h-7 overflow-hidden flex items-center sm:mt-0.5">
                           <div
                             key={currentSemIndex}
                             className="flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-500 fill-mode-both"
@@ -454,7 +454,7 @@ function HomeContent() {
 
               {/* STATS & ENGAGEMENT */}
               <div className="pt-6 border-t border-slate-300/40 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-6">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:gap-6">
                   <div className="flex items-center gap-2">
                     <div className="p-2 rounded-xl bg-white/80 dark:bg-slate-800 text-sky-600 dark:text-sky-400">
                       <Users size={18} />

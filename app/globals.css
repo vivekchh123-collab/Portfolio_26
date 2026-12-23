@@ -81,11 +81,17 @@ body {
     page-break-inside: avoid;
   }
 }
-
-html { scroll-behavior: smooth; }
+/* Smooth in-page scrolling, but respect users who prefer reduced motion */
+html {
+  scroll-behavior: smooth;
+}
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

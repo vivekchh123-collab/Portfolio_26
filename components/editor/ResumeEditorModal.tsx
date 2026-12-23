@@ -37,6 +37,7 @@ export interface ResumeData {
     desc: string;
   }>;
   education?: Array<{ degree: string; school: string; period: string }>;
+  // --- Added for modern, recruiter/ATS-friendly resumes (all optional) ---
   projects?: ResumeProject[];
   certifications?: string[];
   achievements?: string[];
@@ -304,6 +305,7 @@ export default function ResumeEditorModal({
     updated[index] = { ...updated[index], [field]: value };
     setFormData((prev) => ({ ...prev, projects: updated }));
   };
+
   const addProject = () => {
     setFormData((prev) => ({
       ...prev,
@@ -318,12 +320,15 @@ export default function ResumeEditorModal({
       ],
     }));
   };
+
   const removeProject = (index: number) => {
     setFormData((prev) => ({
       ...prev,
       projects: (prev?.projects || []).filter((_, i) => i !== index),
     }));
   };
+
+  // One item per line -> string[] (used for certifications & achievements)
   const linesToArray = (value: string) =>
     value.split("\n").map((l) => l.replace(/^[-•*]\s*/, ""));
 
@@ -350,6 +355,7 @@ export default function ResumeEditorModal({
 
     const clean = (list?: string[]) =>
       (list || []).map((l) => l.trim()).filter(Boolean);
+
     const dataToSave: ResumeData = {
       ...formData,
       email: userEmail,
@@ -756,6 +762,7 @@ export default function ResumeEditorModal({
                 <Plus size={14} /> Add Project
               </button>
             </div>
+
             {(formData?.projects || []).map((item, index) => (
               <div
                 key={index}
@@ -764,32 +771,54 @@ export default function ResumeEditorModal({
                 <button
                   type="button"
                   onClick={() => removeProject(index)}
-                  aria-label="Remove project"
                   className="absolute top-3 right-3 text-slate-400 hover:text-rose-500 transition cursor-pointer"
+                  aria-label="Remove project"
                 >
                   <Trash2 size={16} />
                 </button>
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pr-6">
-                  {(["name", "tech", "link"] as const).map((field) => (
-                    <div key={field}>
-                      <label className="text-[10px] font-semibold text-slate-400 uppercase">
-                        {field === "name"
-                          ? "Project Name"
-                          : field === "tech"
-                            ? "Tech Stack"
-                            : "Link (GitHub / Live)"}
-                      </label>
-                      <input
-                        type="text"
-                        value={item[field] || ""}
-                        onChange={(e) =>
-                          handleProjectChange(index, field, e.target.value)
-                        }
-                        className="w-full mt-0.5 p-2 border rounded-lg text-xs bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700"
-                      />
-                    </div>
-                  ))}
+                  <div>
+                    <label className="text-[10px] font-semibold text-slate-400 uppercase">
+                      Project Name
+                    </label>
+                    <input
+                      type="text"
+                      value={item.name || ""}
+                      onChange={(e) =>
+                        handleProjectChange(index, "name", e.target.value)
+                      }
+                      className="w-full mt-0.5 p-2 border rounded-lg text-xs bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-semibold text-slate-400 uppercase">
+                      Tech Stack
+                    </label>
+                    <input
+                      type="text"
+                      value={item.tech || ""}
+                      onChange={(e) =>
+                        handleProjectChange(index, "tech", e.target.value)
+                      }
+                      className="w-full mt-0.5 p-2 border rounded-lg text-xs bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-semibold text-slate-400 uppercase">
+                      Link (GitHub / Live)
+                    </label>
+                    <input
+                      type="text"
+                      value={item.link || ""}
+                      onChange={(e) =>
+                        handleProjectChange(index, "link", e.target.value)
+                      }
+                      className="w-full mt-0.5 p-2 border rounded-lg text-xs bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700"
+                    />
+                  </div>
                 </div>
+
                 <div>
                   <label className="text-[10px] font-semibold text-slate-400 uppercase">
                     What you built &amp; the result (one bullet per line)
@@ -822,9 +851,13 @@ export default function ResumeEditorModal({
                     certifications: linesToArray(e.target.value),
                   }))
                 }
+                placeholder={
+                  "AWS Certified Cloud Practitioner - 2026\nMeta Front-End Developer - Coursera"
+                }
                 className="w-full mt-1 p-2 border rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700"
               />
             </div>
+
             <div>
               <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Achievements &amp; Coding Profiles (one per line)
@@ -838,9 +871,13 @@ export default function ResumeEditorModal({
                     achievements: linesToArray(e.target.value),
                   }))
                 }
+                placeholder={
+                  "Solved 300+ problems on LeetCode\nHackathon finalist - Team of 4"
+                }
                 className="w-full mt-1 p-2 border rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700"
               />
             </div>
+
             <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
               <input
                 type="checkbox"

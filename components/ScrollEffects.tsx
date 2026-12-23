@@ -3,21 +3,30 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
 
+/**
+ * Two small UX extras used on every page:
+ *  - a thin reading-progress bar pinned to the very top of the screen
+ *  - a floating "back to top" button (appears after scrolling down)
+ * Works on desktop and mobile. Hidden when printing the resume.
+ */
 export default function ScrollEffects() {
   const barRef = useRef<HTMLDivElement>(null);
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
     let frame = 0;
+
     const update = () => {
       frame = 0;
       const doc = document.documentElement;
       const max = doc.scrollHeight - doc.clientHeight;
       const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-      if (barRef.current)
+      if (barRef.current) {
         barRef.current.style.transform = `scaleX(${progress})`;
+      }
       setShowTop(window.scrollY > 500);
     };
+
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
@@ -51,6 +60,7 @@ export default function ScrollEffects() {
           style={{ transform: "scaleX(0)" }}
         />
       </div>
+
       <button
         type="button"
         onClick={scrollToTop}
