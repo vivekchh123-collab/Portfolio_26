@@ -21,6 +21,7 @@ import CertificateEditorModal, {
   CertificateItem,
 } from "@/components/editor/CertificateEditorModal";
 import CertificateSkeleton from "@/components/Loading/CertificateSkeleton";
+import { engage } from "@/lib/apiClient";
 
 export const dynamic = "force-dynamic";
 
@@ -138,25 +139,6 @@ function CertificatesContent() {
       window.removeEventListener("certificates-updated", loadCertsData);
   }, [loadCertsData]);
 
-  const syncEngagementsToSupabase = async (
-    updatedLikes: Record<string, number>,
-    updatedComments: Record<string, Comment[]>,
-  ) => {
-    if (!targetUserId) return;
-    try {
-      await supabase
-        .from("profiles")
-        .update({
-          cert_likes_map: updatedLikes,
-          cert_comments_map: updatedComments,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("user_id", targetUserId);
-    } catch (err) {
-      console.error("Failed to sync certificate engagements:", err);
-    }
-  };
-
   const triggerFloatingToast = (message: string) => {
     setFloatingNotification(message);
     setTimeout(() => {
@@ -191,7 +173,15 @@ function CertificatesContent() {
 
     setLikesMap(updatedLikesMap);
     setSessionLikedMap(updatedSessionMap);
-    syncEngagementsToSupabase(updatedLikesMap, commentsMap);
+    engage({
+      userId: targetUserId,
+      action: "like",
+      collection: "certificate",
+      itemId: certId,
+      delta: isCurrentlyLiked ? -1 : 1,
+    }).then((r) => {
+      if (r?.likes) setLikesMap(r.likes);
+    });
 
     if (!isCurrentlyLiked) {
       const displayName = visitorName.trim() || "Someone";
@@ -219,7 +209,16 @@ function CertificatesContent() {
     const updatedCommentsMap = { ...commentsMap, [certId]: updatedComments };
 
     setCommentsMap(updatedCommentsMap);
-    syncEngagementsToSupabase(likesMap, updatedCommentsMap);
+    engage({
+      userId: targetUserId,
+      action: "comment",
+      collection: "certificate",
+      itemId: certId,
+      author: authorName,
+      text: newComment.text,
+    }).then((r) => {
+      if (r?.comments) setCommentsMap(r.comments);
+    });
     setCommentInput("");
 
     triggerFloatingToast(`${authorName} commented on your certificate!`);
@@ -232,7 +231,15 @@ function CertificatesContent() {
     const updatedCommentsMap = { ...commentsMap, [certId]: filtered };
 
     setCommentsMap(updatedCommentsMap);
-    syncEngagementsToSupabase(likesMap, updatedCommentsMap);
+    engage({
+      userId: targetUserId,
+      action: "delete_comment",
+      collection: "certificate",
+      itemId: certId,
+      commentId,
+    }).then((r) => {
+      if (r?.comments) setCommentsMap(r.comments);
+    });
   };
 
   const handleShare = async (cert: CertificateItem) => {

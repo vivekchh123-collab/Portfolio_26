@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { X, Upload, Key, Plus, Trash2, Share2, Save } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { supabase } from "@/lib/supabaseClient";
+import { saveProfileSection } from "@/lib/apiClient";
 
 export interface SocialLink {
   id: string;
@@ -80,11 +81,12 @@ export default function ResumeEditorModal({
         if (user?.id) {
           async function fetchResumeData() {
             try {
-              const { data, error } = await supabase
-                .from("profiles")
-                .select("resume_data")
-                .eq("user_id", user?.id)
-                .single();
+              const res = await fetch(
+                `/api/resume?userId=${encodeURIComponent(user?.id || "")}`,
+              );
+              const body = res.ok ? await res.json() : null;
+              const data = body?.resume ? { resume_data: body.resume } : null;
+              const error = res.ok ? null : true;
 
               if (
                 isMounted &&
@@ -364,21 +366,13 @@ export default function ResumeEditorModal({
     };
 
     try {
-      const { error } = await supabase.from("profiles").upsert(
-        {
-          user_id: user.id,
-          email: userEmail,
-          resume_data: dataToSave,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id" },
-      );
+      const { error } = await saveProfileSection("resume", dataToSave);
 
       if (error) {
         console.error("Supabase Save Error:", error.message);
         alert("Failed to save resume changes to database.");
       } else {
-        setExternalResumeData(dataToSave);
+        setExternalResumeData({ ...dataToSave, password: undefined });
         window.dispatchEvent(new Event("resume-updated"));
         onClose();
       }
@@ -434,7 +428,7 @@ export default function ResumeEditorModal({
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, password: e.target.value }))
               }
-              placeholder="Set password to unlock resume"
+              placeholder="Type a NEW password (min 6). Leave blank to keep the current one"
               className="w-full p-2 border rounded-lg text-sm bg-white dark:bg-slate-800 border-indigo-200 dark:border-indigo-800 text-slate-900 dark:text-white focus:outline-indigo-600 font-mono"
             />
           </div>

@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { Great_Vibes } from "next/font/google";
 import { useUser } from "@clerk/nextjs";
-import { supabase } from "@/lib/supabaseClient";
 import ResumeEditorModal, {
   ResumeData,
 } from "@/components/editor/ResumeEditorModal";
@@ -69,7 +68,6 @@ function ResumeContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const defaultResume: ResumeData = {
-    password: "1234",
     name: user?.fullName || "Portfolio Owner",
     role: "FULL-STACK SOFTWARE ENGINEER",
     aboutMe:
@@ -160,22 +158,34 @@ function ResumeContent() {
     }
 
     try {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("resume_data")
-        .eq("user_id", targetUserId)
-        .single();
-
-      if (
-        data?.resume_data &&
-        typeof data.resume_data === "object" &&
-        Object.keys(data.resume_data).length > 0 &&
-        !error
-      ) {
-        setResumeData(data.resume_data as ResumeData);
+      // Server decides what we may see: the owner gets the full resume, every
+      // other visitor only gets name / role until the password is verified.
+      const res = await fetch(
+        `/api/resume?userId=${encodeURIComponent(targetUserId)}`,
+      );
+      if (res.ok) {
+        const body = await res.json();
+        if (body?.locked === false && body.resume) {
+          setResumeData(body.resume as ResumeData);
+          setIsAuthenticated(true);
+        } else if (body?.resume) {
+          setResumeData({
+            name: body.resume.name,
+            role: body.resume.role,
+            openToWork: body.resume.openToWork,
+            skills: [],
+            languages: [],
+            workExperience: [],
+            education: [],
+            projects: [],
+            certifications: [],
+            achievements: [],
+            socials: [],
+          } as ResumeData);
+        }
       }
     } catch (e) {
-      console.error("Failed to load resume data from Supabase", e);
+      console.error("Failed to load resume data", e);
     } finally {
       setIsLoading(false);
     }
@@ -194,13 +204,26 @@ function ResumeContent() {
     };
   }, [loadResumeDataFromSupabase]);
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput === (resumeData?.password || "1234")) {
-      setIsAuthenticated(true);
-      setErrorMsg("");
-    } else {
-      setErrorMsg("Incorrect Password! Try again.");
+    if (!targetUserId || !passwordInput) return;
+    setErrorMsg("");
+    try {
+      const res = await fetch("/api/resume", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: targetUserId, password: passwordInput }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && body?.resume) {
+        setResumeData(body.resume as ResumeData);
+        setIsAuthenticated(true);
+        setPasswordInput("");
+      } else {
+        setErrorMsg(body?.error || "Incorrect password! Try again.");
+      }
+    } catch {
+      setErrorMsg("Network error. Please try again.");
     }
   };
 
@@ -220,18 +243,11 @@ function ResumeContent() {
 
     try {
       const activeTargetId = targetUserId || "default";
-      let targetOwnerEmail = user?.primaryEmailAddress?.emailAddress;
-
-      if (!targetOwnerEmail && resumeData?.email) {
-        targetOwnerEmail = resumeData.email;
-      }
-
       const response = await fetch("/api/send-access-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           targetUserId: activeTargetId,
-          ownerEmail: targetOwnerEmail,
           visitorName,
           reason: requestReason,
           contactNumber: visitorContact,

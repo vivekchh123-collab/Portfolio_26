@@ -18,6 +18,7 @@ import { Great_Vibes } from "next/font/google";
 import { useProfile } from "@/components/ProfileProvider";
 import { supabase } from "@/lib/supabaseClient";
 import HomeSkeleton from "@/components/Loading/HomeSkeleton";
+import { engage } from "@/lib/apiClient";
 
 export const dynamic = "force-dynamic";
 
@@ -176,17 +177,14 @@ function HomeContent() {
       triggerFloatingToast(`${displayName} followed your profile!`);
     }
 
-    try {
-      await supabase
-        .from("profiles")
-        .update({
-          follower_count: nextFollowerCount,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("user_id", targetUserId);
-    } catch (err) {
-      console.error("Follow sync error:", err);
-    }
+    const result = await engage({
+      userId: targetUserId,
+      action: "profile",
+      kind: "follow",
+      delta: nextIsFollowing ? 1 : -1,
+    });
+    if (typeof result?.follower_count === "number")
+      setFollowerCount(result.follower_count);
   };
 
   const handleInitiateLike = () => {
@@ -215,17 +213,13 @@ function HomeContent() {
       triggerFloatingToast(`${displayName} liked your profile!`);
     }
 
-    try {
-      await supabase
-        .from("profiles")
-        .update({
-          like_count: nextLikeCount,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("user_id", targetUserId);
-    } catch (err) {
-      console.error("Profile like sync error:", err);
-    }
+    const result = await engage({
+      userId: targetUserId,
+      action: "profile",
+      kind: "like",
+      delta: nextHasLiked ? 1 : -1,
+    });
+    if (typeof result?.like_count === "number") setLikeCount(result.like_count);
   };
 
   const handleCopyShareLink = () => {

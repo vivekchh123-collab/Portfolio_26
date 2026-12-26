@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { X, Plus, Trash2, Upload, Layers, RefreshCw, Save } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { supabase } from "@/lib/supabaseClient";
+import { saveProfileSection } from "@/lib/apiClient";
 
 export interface ProjectItem {
   id: string;
@@ -237,14 +238,7 @@ export default function AppShowcaseEditorModal({
     setIsSaving(true);
 
     try {
-      const { error } = await supabase.from("profiles").upsert(
-        {
-          user_id: user.id,
-          projects: localProjects,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id" },
-      );
+      const { error } = await saveProfileSection("projects", localProjects);
 
       if (error) {
         console.error("Supabase Save Error:", error.message);

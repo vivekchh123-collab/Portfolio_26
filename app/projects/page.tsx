@@ -22,6 +22,7 @@ import AppShowcaseEditorModal, {
   ProjectItem,
 } from "@/components/editor/AppShowcaseEditorModal";
 import ProjectSkeleton from "@/components/Loading/ProjectSkeleton";
+import { engage } from "@/lib/apiClient";
 
 export const dynamic = "force-dynamic";
 
@@ -148,26 +149,6 @@ function ProjectsContent() {
     };
   }, [loadProjectsData]);
 
-  const syncEngagementsToSupabase = async (
-    updatedLikes: Record<string, number>,
-    updatedComments: Record<string, Comment[]>,
-  ) => {
-    if (!targetUserId) return;
-
-    try {
-      await supabase
-        .from("profiles")
-        .update({
-          project_likes_map: updatedLikes,
-          project_comments_map: updatedComments,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("user_id", targetUserId);
-    } catch (err) {
-      console.error("Failed to sync project engagements:", err);
-    }
-  };
-
   const triggerFloatingToast = (message: string) => {
     setFloatingNotification(message);
     setTimeout(() => {
@@ -201,7 +182,15 @@ function ProjectsContent() {
     setLikesMap(updatedLikesMap);
     setSessionLikedMap(updatedSessionMap);
 
-    syncEngagementsToSupabase(updatedLikesMap, commentsMap);
+    engage({
+      userId: targetUserId,
+      action: "like",
+      collection: "project",
+      itemId: projectId,
+      delta: isCurrentlyLiked ? -1 : 1,
+    }).then((r) => {
+      if (r?.likes) setLikesMap(r.likes);
+    });
 
     if (!isCurrentlyLiked) {
       const displayName = visitorName.trim() || "Someone";
@@ -229,7 +218,16 @@ function ProjectsContent() {
     const updatedCommentsMap = { ...commentsMap, [projectId]: updatedComments };
 
     setCommentsMap(updatedCommentsMap);
-    syncEngagementsToSupabase(likesMap, updatedCommentsMap);
+    engage({
+      userId: targetUserId,
+      action: "comment",
+      collection: "project",
+      itemId: projectId,
+      author: authorName,
+      text: newComment.text,
+    }).then((r) => {
+      if (r?.comments) setCommentsMap(r.comments);
+    });
     setCommentInput("");
 
     triggerFloatingToast(`${authorName} commented on your project!`);
@@ -246,7 +244,15 @@ function ProjectsContent() {
     };
 
     setCommentsMap(updatedCommentsMap);
-    syncEngagementsToSupabase(likesMap, updatedCommentsMap);
+    engage({
+      userId: targetUserId,
+      action: "delete_comment",
+      collection: "project",
+      itemId: projectId,
+      commentId,
+    }).then((r) => {
+      if (r?.comments) setCommentsMap(r.comments);
+    });
   };
 
   const handleSelectImage = (projectId: string, index: number) => {

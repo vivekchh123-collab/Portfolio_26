@@ -5,6 +5,7 @@ import { X, Upload, AtSign, GraduationCap } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { useProfile } from "@/components/ProfileProvider";
 import { supabase } from "@/lib/supabaseClient";
+import { saveProfileSection } from "@/lib/apiClient";
 
 interface HomeEditorModalProps {
   isOpen: boolean;
@@ -173,22 +174,16 @@ export default function HomeEditorModal({
       .filter(Boolean);
 
     try {
-      const { error } = await supabase.from("profiles").upsert(
-        {
-          user_id: user.id,
-          username: cleanUsername,
-          name,
-          email: userEmail,
-          role,
-          bio,
-          signature,
-          profile_img: profileImg,
-          total_cgpa: totalCgpaInput.trim(),
-          semester_grades: parsedSemesters,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id" },
-      );
+      const { error } = await saveProfileSection("home", {
+        username: cleanUsername,
+        name,
+        role,
+        bio,
+        signature,
+        profile_img: profileImg,
+        total_cgpa: totalCgpaInput.trim(),
+        semester_grades: parsedSemesters,
+      });
 
       if (error) {
         console.error("Supabase Save Error:", error.message);

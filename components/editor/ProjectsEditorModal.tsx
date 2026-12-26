@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { supabase } from "@/lib/supabaseClient";
+import { saveProfileSection } from "@/lib/apiClient";
 
 export interface CustomLinkItem {
   id: string;
@@ -175,14 +176,7 @@ export default function ProjectsEditorModal({
 
     setIsSaving(true);
     try {
-      const { error } = await supabase.from("profiles").upsert(
-        {
-          user_id: user.id,
-          custom_links: links,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id" },
-      );
+      const { error } = await saveProfileSection("links", links);
 
       if (error) {
         console.error("Save error:", error.message);

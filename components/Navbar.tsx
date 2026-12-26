@@ -101,7 +101,7 @@ function NavbarContent() {
     try {
       const { data, error } = await supabase
         .from("profiles")
-        .select("custom_links, certificates, projects, resume_data")
+        .select("custom_links, certificates, projects")
         .eq("user_id", targetUserId)
         .single();
 
@@ -118,9 +118,6 @@ function NavbarContent() {
         }
         if (data.projects && Array.isArray(data.projects)) {
           setProjects(data.projects);
-        }
-        if (data.resume_data && typeof data.resume_data === "object") {
-          setResumeData(data.resume_data as ResumeData);
         }
       }
     } catch (e) {

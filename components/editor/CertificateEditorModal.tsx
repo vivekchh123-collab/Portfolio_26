@@ -5,6 +5,7 @@ import { X, Plus, Trash2, Upload, Save } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { supabase } from "@/lib/supabaseClient";
 import CertificateIcon from "@/components/icons/CertificateIcon";
+import { saveProfileSection } from "@/lib/apiClient";
 
 export interface CertificateItem {
   id: string;
@@ -207,14 +208,7 @@ export default function CertificateEditorModal({
 
     setIsSaving(true);
     try {
-      const { error } = await supabase.from("profiles").upsert(
-        {
-          user_id: user.id,
-          certificates: localCerts,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id" },
-      );
+      const { error } = await saveProfileSection("certificates", localCerts);
 
       if (error) {
         console.error("Save error:", error.message);
