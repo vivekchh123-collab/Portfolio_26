@@ -10,6 +10,7 @@ import {
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CommandCenter from "@/components/CommandCenter";
+import CinematicIntro from "@/components/CinematicIntro";
 import { useUser } from "@clerk/nextjs";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -158,6 +159,7 @@ export default function ProfileProvider({
       <div className="max-w-7xl mx-auto px-6 flex-1 w-full">{children}</div>
       <Footer />
       <CommandCenter />
+      <CinematicIntro />
     </ProfileContext.Provider>
   );
 }
