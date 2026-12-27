@@ -3,6 +3,7 @@ import { Caveat } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import ProfileProvider from "@/components/ProfileProvider";
 import ScrollEffects from "@/components/ScrollEffects";
+import Constellation from "@/components/Constellation";
 import "@/app/globals.css";
 
 const caveat = Caveat({
@@ -81,6 +82,7 @@ export default function RootLayout({
           />
         </head>
         <body className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen antialiased transition-colors flex flex-col justify-between">
+          <Constellation />
           <ScrollEffects />
           <ProfileProvider>{children}</ProfileProvider>
         </body>

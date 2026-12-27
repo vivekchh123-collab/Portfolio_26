@@ -9,6 +9,7 @@ import {
 } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import CommandCenter from "@/components/CommandCenter";
 import { useUser } from "@clerk/nextjs";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -156,6 +157,7 @@ export default function ProfileProvider({
       <Navbar />
       <div className="max-w-7xl mx-auto px-6 flex-1 w-full">{children}</div>
       <Footer />
+      <CommandCenter />
     </ProfileContext.Provider>
   );
 }
