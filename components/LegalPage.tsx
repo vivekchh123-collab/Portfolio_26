@@ -16,7 +16,7 @@ export default function LegalPage({
   sections: LegalSection[];
 }) {
   return (
-    <main className="mx-auto w-full max-w-3xl py-12 sm:py-16">
+    <main className="mx-auto w-full max-w-3xl pt-28 pb-12 sm:pt-32 sm:pb-16">
       <Link
         href="/"
         className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"

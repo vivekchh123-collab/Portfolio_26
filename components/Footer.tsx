@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { X, Activity, Mail, ExternalLink } from "lucide-react";
+import { X, Activity, Mail } from "lucide-react";
 import { SITE } from "@/lib/siteConfig";
 
 type Health = {
@@ -110,7 +110,7 @@ export default function Footer() {
         className="w-full border-t border-slate-200 bg-slate-50 px-6 pb-24 pt-12 transition-colors dark:border-slate-800 dark:bg-slate-950 print:hidden"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-5">
             <div className="col-span-2">
               <Link
                 href="/"
@@ -171,27 +171,6 @@ export default function Footer() {
                 <Link href="/resume" className={linkCls}>
                   Resume
                 </Link>
-              </li>
-            </Col>
-
-            <Col title="Resources">
-              <li>
-                <a
-                  href={SITE.repoUrl}
-                  {...ext}
-                  className={`${linkCls} inline-flex items-center gap-1`}
-                >
-                  Documentation <ExternalLink size={12} />
-                </a>
-              </li>
-              <li>
-                <a
-                  href={SITE.githubUrl}
-                  {...ext}
-                  className={`${linkCls} inline-flex items-center gap-1`}
-                >
-                  Source code <ExternalLink size={12} />
-                </a>
               </li>
             </Col>
 
